@@ -732,6 +732,12 @@ h2o.varimp_plot(gbm)
 png("outputs/figures/gbm_variable_importance.png", width = 2000, height = 1400, res = 300)
 h2o.varimp_plot(gbm)
 dev.off()
+
+graphics.off()
+shap_plot <- h2o.shap_summary_plot(gbm, test_h2o)
+shap_plot
+ggsave("outputs/figures/shap_summary.png", shap_plot, width = 8, height = 6, dpi = 300)
+
 # TO DO: interpret the top 5 drivers of churn in plain language in the README (e.g. "month-to-month contracts and short tenure strongly increase churn risk") and link them to a retention action.
 
 # ----------------------------------------------------------------------------- #
