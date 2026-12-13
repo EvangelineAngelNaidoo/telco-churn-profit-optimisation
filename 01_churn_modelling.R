@@ -724,16 +724,14 @@ write.csv(sensitivity, "outputs/tables/sensitivity_retention_rate.csv", row.name
 # H2O variable importance for the GBM:
 var_imp <- h2o.varimp(gbm)
 View(var_imp)
+
+quartz()                   # opens a separate plot window on a Mac
+# SHAP summary plot (ALWAYS use the TEST set for SHAP values):
 h2o.varimp_plot(gbm)
 
-# SHAP summary plot (ALWAYS use the TEST set for SHAP values):
-h2o.shap_summary_plot(gbm, test_h2o)
-
-# Save the plots manually using the Export button in the Plots pane, or: 
-# png("outputs/figures/shap_summary.png", width = 2000, height = 1600, res = 300)
-# print(h2o.shap_summary_plot(gbm, test_h2o))
-# dev.off()
-
+png("outputs/figures/gbm_variable_importance.png", width = 2000, height = 1400, res = 300)
+h2o.varimp_plot(gbm)
+dev.off()
 # TO DO: interpret the top 5 drivers of churn in plain language in the README (e.g. "month-to-month contracts and short tenure strongly increase churn risk") and link them to a retention action.
 
 # ----------------------------------------------------------------------------- #
