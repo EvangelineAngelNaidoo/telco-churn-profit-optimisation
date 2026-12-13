@@ -57,8 +57,6 @@ A sensitivity analysis on the retention rate is included:
 
 ## 5. Results
 
-*[Replace with your results after running the script.]*
-
 **Model comparison (AUC)**
 
 | Model | Train AUC | Test AUC |
@@ -66,23 +64,19 @@ A sensitivity analysis on the retention rate is included:
 | Logistic regression | 0.86 | 0.86 |
 | GBM | 0.874 | 0.87 |
 | DT | 0.874 | 0.87 |
+| Random Forest | 0.91 | 0.87 |
 
-
-[Uploa"model","auc_train","auc_test"
-"LR",0.856905620089248,0.864924449161106
-"GBM",0.874036743684955,0.872195269860521
-"DT",0.714373764135921,0.709369314736204
-ding model_comparison_auc.csv…]()
 
 **Targeting strategy comparison (test set)**
 
 | Strategy | Customers targeted | Profit (R) |
 |---|---|---|
 | Target nobody | 0 | 0 |
-| Target everyone | | |
-| Model at 0.5 cutoff | | |
-| Model at F1-optimal cutoff | | |
-| **Model at profit-optimal cutoff** | | |
+| Target everyone | 2113 | -9340 |
+| Model at 0.5 cutoff | 413 | 62740 |
+| Model at F1-optimal cutoff | 692 | 78760 |
+| **Model at profit-optimal cutoff** | 718 | 79040 |
+
 
 ## 6. Key insights: what drives churn?
 
