@@ -1,21 +1,126 @@
-# Data
+# Telco Customer Churn: Profit-Optimised Retention Targeting
 
-The raw data is not stored in this repository.
+> **One-line summary:** *[Fill in after running, e.g. "A GBM model identifies churners with an AUC of 0.xx, and choosing the cutoff by expected profit instead of F1 increases simulated campaign profit by R x on the test set."]*
 
-1. Download **Telco Customer Churn** from Kaggle:
-   https://www.kaggle.com/datasets/blastchar/telco-customer-churn
-2. Save the file as `data/raw/Telco-Customer-Churn.csv`
-   (the original file name is `WA_Fn-UseC_-Telco-Customer-Churn.csv`, so rename it).
+![Profit curve](outputs/figures/profit_curve_test.png)
 
-## Data dictionary (summary)
+## 1. Business problem
 
-| Variable | Description |
+A telecom provider loses customers every month. Retention offers (discounts, loyalty calls) cost money, so sending them to everyone is wasteful. The business needs to know **who to target**, and **how many customers to target** to make the most money from a retention campaign.
+
+**Objectives**
+
+1. Predict which customers are likely to churn.
+2. Identify the main drivers of churn so the business can act on them.
+3. Choose the decision cutoff that **maximises expected campaign profit**, not just a statistical metric.
+
+## 2. Data
+
+- **Source:** IBM Telco Customer Churn sample dataset ([Kaggle: blastchar/telco-customer-churn](https://www.kaggle.com/datasets/blastchar/telco-customer-churn))
+- **Size:** ~7,000 customers, 20 predictors (demographics, services subscribed, contract and billing information)
+- **Target:** `Churn` (Yes/No), about 26-27% of customers churned
+- **Not committed to this repo.** See [`data/README.md`](data/README.md) for how to download it.
+
+## 3. Business assumptions
+
+The cost and benefit values are **assumptions** for illustration. In a real project they would come from finance or marketing.
+
+| Assumption | Value |
 |---|---|
-| customerID | Unique customer identifier (removed before modelling) |
-| gender, SeniorCitizen, Partner, Dependents | Demographics |
-| tenure | Months with the company |
-| PhoneService, MultipleLines | Phone services |
-| InternetService, OnlineSecurity, OnlineBackup, DeviceProtection, TechSupport, StreamingTV, StreamingMovies | Internet-related services |
-| Contract, PaperlessBilling, PaymentMethod | Contract and billing |
-| MonthlyCharges, TotalCharges | Charges |
-| Churn | Target: did the customer leave in the last month (Yes/No) |
+| Cost of one retention offer | R100 |
+| Value of a retained customer | R1,200 |
+| Proportion of churners who accept the offer | 30% |
+| Expected profit, offer made to a true churner | 0.30 × R1,200 − R100 = **R260** |
+| Expected loss, offer made to a non-churner | **−R100** |
+| Break-even churn probability | ≈ 0.28 |
+
+A sensitivity analysis on the retention rate is included in `outputs/tables/sensitivity_retention_rate.csv`.
+
+## 4. Approach
+
+1. **Data cleaning:** handled blank `TotalCharges` (new customers), recoded redundant categories ("No internet service"), converted types.
+2. **EDA:** churn by contract, tenure, charges and more.
+3. **Train/test split:** 70/30, stratified on the target.
+4. **Preprocessing:** normalisation and dummy encoding with `recipes` (learned on the training set only).
+5. **Class balancing:** compared no balancing, over-, under- and combined sampling using a base logistic regression and AUC.
+6. **Modelling (H2O):** logistic regression baseline and a tuned gradient boosting machine (5-fold CV grid search). *[Add any other models you fit.]*
+7. **Probability correction** for balanced training data.
+8. **Profit-optimal cutoff** using a custom metric in `cutpointr`, compared with F1-optimal and 0.5 cutoffs.
+9. **Interpretation:** H2O variable importance and SHAP.
+
+## 5. Results
+
+*[Replace with your results after running the script.]*
+
+**Model comparison (AUC)**
+
+| Model | Train AUC | Test AUC |
+|---|---|---|
+| Logistic regression | | |
+| GBM | | |
+
+**Targeting strategy comparison (test set)**
+
+| Strategy | Customers targeted | Profit (R) |
+|---|---|---|
+| Target nobody | 0 | 0 |
+| Target everyone | | |
+| Model at 0.5 cutoff | | |
+| Model at F1-optimal cutoff | | |
+| **Model at profit-optimal cutoff** | | |
+
+## 6. Key insights: what drives churn?
+
+*[Use your SHAP/variable importance output and EDA. Write in plain language, one insight per bullet, each linked to an action.]*
+
+- Insight 1 → Recommended action
+- Insight 2 → Recommended action
+- Insight 3 → Recommended action
+
+## 7. Recommendations
+
+1. *[e.g. Target the top x% of customers by risk score with the retention offer.]*
+2. *[e.g. Incentivise month-to-month customers to move to annual contracts.]*
+3. *[e.g. Re-estimate the retention rate with a small pilot before a full rollout.]*
+
+## 8. Limitations and next steps
+
+- Cost, value and retention-rate figures are assumptions. The sensitivity analysis shows how results change if they are wrong.
+- The cutoff was selected on training-set predictions; a separate validation set would be a stricter approach.
+- The dataset is a cross-sectional snapshot, so it cannot show *when* customers are likely to churn. Survival analysis would address this.
+- **Next steps:** add random forest / neural network / stacked ensemble; replicate in Python (scikit-learn); build a Shiny or Tableau dashboard of customer risk scores.
+
+## 9. How to run
+
+1. Download the dataset (see `data/README.md`) and save it as `data/raw/Telco-Customer-Churn.csv`.
+2. Open the project folder in RStudio (so that the working directory is the project root).
+3. Install the required packages:
+   ```r
+   install.packages(c("readr","dplyr","tidyr","ggplot2","caTools","caret",
+                      "pROC","recipes","ROSE","h2o","cutpointr","scales"))
+   ```
+4. Run `R/01_churn_modelling.R`. H2O requires Java to be installed.
+
+## 10. Repository structure
+
+```
+telco-churn-profit-optimisation/
+├── README.md
+├── .gitignore
+├── data/
+│   ├── README.md          # how to get the data
+│   └── raw/               # place the CSV here (not tracked by git)
+├── R/
+│   └── 01_churn_modelling.R
+└── outputs/
+    ├── figures/           # EDA, ROC, profit curve, SHAP plots
+    └── tables/            # model comparison, strategy comparison, sensitivity
+```
+
+## Tools
+
+R · H2O (GLM, GBM) · recipes · caret · pROC · cutpointr · ggplot2
+
+## Author
+
+Evangeline Angel Naidoo · [LinkedIn](https://www.linkedin.com/in/evangeline-angel-naidoo-338412207/)

@@ -1,0 +1,9 @@
+"technique","dataset","auc"
+"train_original_data","train",0.856905620089248
+"train_original_data","test",0.864924449161106
+"train_over_data","train",0.857203059345595
+"train_over_data","test",0.864881953249901
+"train_under_data","train",0.857716627388268
+"train_under_data","test",0.862993756546666
+"train_both_data","train",0.856050993256284
+"train_both_data","test",0.86623033702703
