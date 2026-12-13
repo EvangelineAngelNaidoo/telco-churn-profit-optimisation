@@ -465,7 +465,52 @@ grid_results_drf <- h2o.getGrid(grid_id = "drf_grid",
 
 print(grid_results_drf)
 
+# View grid sorted by metric of choice to be maximized (if metric should be minimized, then change decreasing = FALSE)
+grid_results_drf <- h2o.getGrid(grid_id = "drf_grid", 
+                                sort_by = metric, 
+                                decreasing = TRUE)
 
+# extract best model
+best_model_drf <- h2o.getModel(grid_results_drf@model_ids[[1]])
+best_params_drf <- best_model_drf@allparameters
+print(best_params_drf)
+
+
+# Build and train the drf model based on the tuned hyperparameters:
+drf <- h2o.randomForest(
+  x = predictors,
+  y = target,
+  ntrees = best_params_drf$ntrees,
+  max_depth = best_params_drf$max_depth,
+  min_rows = best_params_drf$min_rows,
+  sample_rate = best_params_drf$sample_rate,
+  col_sample_rate_per_tree = best_params_drf$col_sample_rate_per_tree,
+  training_frame = train_h2o,
+  nfold =folds,
+  seed=seed,
+  keep_cross_validation_predictions = TRUE ### this option is so that we can use this model in stacking
+)
+
+h2o.performance(drf) # view cross-validated model performances
+
+
+########## --> Extract predicted probabilities ----
+
+# Save predicted probabilities
+preds_drf_train <- h2o.predict(drf, train_h2o)
+preds_drf_test <- h2o.predict(drf, test_h2o)
+
+# Convert predictions to R data.frames to extract from H2O environment:
+preds_drf_train <- as.data.frame(preds_drf_train)
+preds_drf_test <- as.data.frame(preds_drf_test)
+
+# Append column 3 (predicted probabilities for class label = 1) to original training and test sets as usual:
+
+train_drf_pred <- cbind(training_set_final,
+                        setNames(preds_drf_train[, 3, drop = FALSE], "pred_prob")) 
+
+test_drf_pred <- cbind(test_set, 
+                       setNames(preds_drf_test[, 3, drop = FALSE], "pred_prob"))  
 
 
 # ----------------------------------------------------------------------------- #
@@ -474,7 +519,9 @@ print(grid_results_drf)
 
 model_list <- list(LR = list(train = train_LR_pred, test = test_LR_pred),
                    GBM = list(train = train_gbm_pred, test = test_gbm_pred),
-                   DT = list(train = train_DT_rpart, test = test_DT_rpart)
+                   DT = list(train = train_DT_rpart, test = test_DT_rpart),
+                   RF = list(train = train_drf_pred, test = test_drf_pred)
+                   
                    )
 
 model_comparison <- data.frame()
