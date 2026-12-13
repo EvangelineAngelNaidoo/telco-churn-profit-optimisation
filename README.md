@@ -1,4 +1,4 @@
-# Telco Customer Churn: Profit-Optimised Retention Targeting
+[model_comparison_auc.csv](https://github.com/user-attachments/files/36283825/model_comparison_auc.csv)# Telco Customer Churn: Profit-Optimised Retention Targeting
 
 > *"A GBM model identifies churners with an AUC of 0.87, and choosing the cutoff by expected profit instead of F1 increases simulated campaign profit by R280 on the test set."
 >
@@ -20,7 +20,6 @@ A telecom provider loses customers every month. Retention offers (discounts, loy
 - **Source:** IBM Telco Customer Churn sample dataset ([Kaggle: blastchar/telco-customer-churn](https://www.kaggle.com/datasets/blastchar/telco-customer-churn))
 - **Size:** ~7,000 customers, 20 predictors (demographics, services subscribed, contract and billing information)
 - **Target:** `Churn` (Yes/No), about 26-27% of customers churned
-- **Not committed to this repo.** See [`data/README.md`](data/README.md) for how to download it.
 
 ## 3. Business assumptions
 
@@ -35,7 +34,14 @@ The cost and benefit values are **assumptions** for illustration. In a real proj
 | Expected loss, offer made to a non-churner | **−R100** |
 | Break-even churn probability | ≈ 0.28 |
 
-A sensitivity analysis on the retention rate is included in `outputs/tables/sensitivity_retention_rate.csv`.
+A sensitivity analysis on the retention rate is included:
+| Retention_Rate | Best_Cutoff | Max_Profit |
+|---|---|---|
+| 0.1 | 0.78 | 280 |
+| 0.2 | 0.38 | 31620 |
+| 0.3 | 0.22 | 84800 |
+| 0.4 | 0.22 | 144800 |
+| 0.5 | 0.18 | 205100 |
 
 ## 4. Approach
 
@@ -45,7 +51,7 @@ A sensitivity analysis on the retention rate is included in `outputs/tables/sens
 4. **Preprocessing:** normalisation and dummy encoding with `recipes` (learned on the training set only).
 5. **Class balancing:** compared no balancing, over-, under- and combined sampling using a base logistic regression and AUC. Balancing was evaluated using a base logistic regression. Test AUC ranged from 0.863 to 0.866 across techniques, a difference too small to be meaningful, so the original data was used. This also avoids distorting predicted probabilities, which the profit calculation depends on.
 6. **Modelling (H2O):** logistic regression baseline and a tuned gradient boosting machine (5-fold CV grid search). Decision tree and random forest was used using rpart and h2o respectively.
-7. **Probability correction** for balanced training data. Not needed for this datase but added in the code for other datasets used.
+7. **Probability correction** for balanced training data. Not needed for this datase but added in the code.
 8. **Profit-optimal cutoff** using a custom metric in `cutpointr`, compared with F1-optimal and 0.5 cutoffs.
 9. **Interpretation:** H2O variable importance and SHAP.
 
@@ -57,8 +63,16 @@ A sensitivity analysis on the retention rate is included in `outputs/tables/sens
 
 | Model | Train AUC | Test AUC |
 |---|---|---|
-| Logistic regression | | |
-| GBM | | |
+| Logistic regression | 0.86 | 0.86 |
+| GBM | 0.874 | 0.87 |
+| DT | 0.874 | 0.87 |
+
+
+[Uploa"model","auc_train","auc_test"
+"LR",0.856905620089248,0.864924449161106
+"GBM",0.874036743684955,0.872195269860521
+"DT",0.714373764135921,0.709369314736204
+ding model_comparison_auc.csv…]()
 
 **Targeting strategy comparison (test set)**
 
