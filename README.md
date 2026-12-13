@@ -1,8 +1,9 @@
 # Telco Customer Churn: Profit-Optimised Retention Targeting
 
-> **One-line summary:** *[Fill in after running, e.g. "A GBM model identifies churners with an AUC of 0.xx, and choosing the cutoff by expected profit instead of F1 increases simulated campaign profit by R x on the test set."]*
-
-![Profit curve](outputs/figures/profit_curve_test.png)
+> *"A GBM model identifies churners with an AUC of 0.87, and choosing the cutoff by expected profit instead of F1 increases simulated campaign profit by R280 on the test set."
+>
+> <img width="2100" height="1350" alt="profit_curve_test" src="https://github.com/user-attachments/assets/7f7964ff-b8fb-442a-8aa5-cb1ddeb98984" />
+*
 
 ## 1. Business problem
 
@@ -39,12 +40,12 @@ A sensitivity analysis on the retention rate is included in `outputs/tables/sens
 ## 4. Approach
 
 1. **Data cleaning:** handled blank `TotalCharges` (new customers), recoded redundant categories ("No internet service"), converted types.
-2. **EDA:** churn by contract, tenure, charges and more.
+2. **EDA:** churn by contract, tenure, charges and internet service.
 3. **Train/test split:** 70/30, stratified on the target.
 4. **Preprocessing:** normalisation and dummy encoding with `recipes` (learned on the training set only).
-5. **Class balancing:** compared no balancing, over-, under- and combined sampling using a base logistic regression and AUC.
-6. **Modelling (H2O):** logistic regression baseline and a tuned gradient boosting machine (5-fold CV grid search). *[Add any other models you fit.]*
-7. **Probability correction** for balanced training data.
+5. **Class balancing:** compared no balancing, over-, under- and combined sampling using a base logistic regression and AUC. Balancing was evaluated using a base logistic regression. Test AUC ranged from 0.863 to 0.866 across techniques, a difference too small to be meaningful, so the original data was used. This also avoids distorting predicted probabilities, which the profit calculation depends on.
+6. **Modelling (H2O):** logistic regression baseline and a tuned gradient boosting machine (5-fold CV grid search). Decision tree and random forest was used using rpart and h2o respectively.
+7. **Probability correction** for balanced training data. Not needed for this datase but added in the code for other datasets used.
 8. **Profit-optimal cutoff** using a custom metric in `cutpointr`, compared with F1-optimal and 0.5 cutoffs.
 9. **Interpretation:** H2O variable importance and SHAP.
 
