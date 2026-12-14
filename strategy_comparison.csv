@@ -1,6 +1,0 @@
-"strategy","customers_targeted","profit"
-"Target nobody",0,0
-"Target everyone",2113,-9340
-"Model at 0.5 cutoff",413,62740
-"Model at F1-optimal cutoff",692,78760
-"Model at profit-optimal cutoff",718,79040
