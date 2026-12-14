@@ -1,4 +1,4 @@
-[model_comparison_auc.csv](https://github.com/user-attachments/files/36283825/model_comparison_auc.csv)# Telco Customer Churn: Profit-Optimised Retention Targeting
+# Telco Customer Churn: Profit-Optimised Retention Targeting
 
 > *"A GBM model identifies churners with an AUC of 0.87, and choosing the cutoff by expected profit instead of F1 increases simulated campaign profit by R280 on the test set."
 >
